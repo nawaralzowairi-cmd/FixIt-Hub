@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Delete {{ kind }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-6">
+  <div class="card border-danger shadow-sm"><div class="card-body p-4 text-center">
+    <i class="bi bi-exclamation-triangle-fill text-danger fs-1"></i>
+    <h1 class="h4 mt-2">Delete this {{ kind }}?</h1>
+    <p class="mb-1"><strong>{{ object }}</strong></p>
+    {% if warning %}<p class="text-danger small">{{ warning }}</p>{% endif %}
+    <p class="text-muted small">This action cannot be undone.</p>
+    <form method="post" class="d-flex justify-content-center gap-2">{% csrf_token %}
+      <a href="{{ cancel_url }}" class="btn btn-outline-secondary">Keep it</a>
+      <button type="submit" class="btn btn-danger"><i class="bi bi-trash me-1"></i>Yes, delete</button>
+    </form>
+  </div></div>
+</div></div>
+{% endblock %}

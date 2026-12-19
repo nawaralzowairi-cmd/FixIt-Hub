@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}{{ obj.reference }}{% endblock %}
+{% block breadcrumb %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+  <li class="breadcrumb-item active" aria-current="page">{{ obj.reference }}</li>
+</ol></nav>
+{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card shadow-sm mb-4"><div class="card-body p-4">
+      <div class="d-flex flex-wrap justify-content-between gap-2">
+        <div>
+          <div class="small text-muted">{{ obj.reference }} · created {{ obj.created_at|date:"d M Y, H:i" }}</div>
+          <h1 class="h3 mb-0">{{ obj.title }}</h1>
+        </div>
+        <span class="badge fs-6 align-self-start text-bg-{{ obj.status_badge }}">{{ obj.get_status_display }}</span>
+      </div>
+      <p class="mt-3">{{ obj.description|linebreaksbr }}</p>
+      <dl class="row mb-0 small">
+        <dt class="col-sm-4">Provider</dt><dd class="col-sm-8"><a href="{{ obj.provider.get_absolute_url }}">{{ obj.provider.name }}</a> ({{ obj.provider.category.name }})</dd>
+        <dt class="col-sm-4">Customer</dt><dd class="col-sm-8">{{ obj.customer.get_full_name|default:obj.customer.username }}</dd>
+        <dt class="col-sm-4">Preferred date</dt><dd class="col-sm-8">{{ obj.preferred_date|date:"l, d M Y" }}</dd>
+        <dt class="col-sm-4">Urgency</dt><dd class="col-sm-8">{{ obj.get_urgency_display }}</dd>
+        <dt class="col-sm-4">Address</dt><dd class="col-sm-8">{{ obj.address }}</dd>
+        <dt class="col-sm-4">Estimated cost</dt><dd class="col-sm-8">{% if obj.estimated_cost %}{{ obj.estimated_cost|floatformat:3 }} BHD{% else %}<span class="text-muted">Not quoted yet</span>{% endif %}</dd>
+      </dl>
+      {% if is_owner %}
+      <div class="d-flex flex-wrap gap-2 mt-3">
+        {% if obj.is_editable %}
+        <a href="{% url 'request_edit' obj.pk %}" class="btn btn-outline-primary"><i class="bi bi-pencil me-1"></i>Edit</a>
+        <form method="post" action="{% url 'request_cancel' obj.pk %}" onsubmit="return confirm('Cancel this request?');">{% csrf_token %}
+          <button class="btn btn-outline-warning"><i class="bi bi-x-circle me-1"></i>Cancel request</button></form>
+        {% endif %}
+        {% if obj.status == 'cancelled' or obj.status == 'rejected' %}
+        <a href="{% url 'request_delete' obj.pk %}" class="btn btn-outline-danger"><i class="bi bi-trash me-1"></i>Delete</a>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div></div>
+
+    {% if obj.review %}
+    <div class="card shadow-sm border-success mb-4"><div class="card-body">
+      <h2 class="h6">Customer review</h2>
+      <span class="stars fs-5">{% for i in "12345" %}{% if forloop.counter <= obj.review.rating %}<i class="bi bi-star-fill"></i>{% else %}<i class="bi bi-star"></i>{% endif %}{% endfor %}</span>
+      <p class="mb-0 mt-1">{{ obj.review.comment|default:"(no comment)" }}</p>
+    </div></div>
+    {% elif review_form %}
+    <div class="card shadow-sm border-warning mb-4"><div class="card-body">
+      <h2 class="h6"><i class="bi bi-star me-1"></i>How did {{ obj.provider.name }} do?</h2>
+      <form method="post" action="{% url 'request_review' obj.pk %}">{% csrf_token %}
+        <div class="row">
+          <div class="col-md-4">{% include "includes/field.html" with field=review_form.rating %}</div>
+          <div class="col-md-8">{% include "includes/field.html" with field=review_form.comment %}</div>
+        </div>
+        <button class="btn btn-warning"><i class="bi bi-send me-1"></i>Publish review</button>
+      </form>
+    </div></div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-4">
+    {% if status_form %}
+    <div class="card shadow-sm border-primary mb-4"><div class="card-body">
+      <h2 class="h6"><i class="bi bi-arrow-repeat me-1"></i>Update status</h2>
+      <form method="post" action="{% url 'request_update_status' obj.pk %}">{% csrf_token %}
+        {% include "includes/field.html" with field=status_form.status %}
+        {% include "includes/field.html" with field=status_form.estimated_cost %}
+        {% include "includes/field.html" with field=status_form.note %}
+        <button class="btn btn-primary w-100">Save status</button>
+      </form>
+    </div></div>
+    {% endif %}
+    <div class="card shadow-sm"><div class="card-body">
+      <h2 class="h6 mb-3"><i class="bi bi-clock-history me-1"></i>Status history <small class="text-muted">(embedded array)</small></h2>
+      <div class="timeline">
+        {% for h in obj.history %}
+        <div class="timeline-item">
+          <div class="fw-semibold">{{ h.label }}</div>
+          <div class="small text-muted">{{ h.changed_at|date:"d M Y, H:i" }} · by {{ h.changed_by }}</div>
+          {% if h.note %}<div class="small">{{ h.note }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

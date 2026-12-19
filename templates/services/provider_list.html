@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Find a provider{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <h1 class="h3 mb-0">Find a provider</h1>
+    <p class="text-muted mb-0">{{ page.paginator.count }} provider{{ page.paginator.count|pluralize }} match your search</p>
+  </div>
+  {% if user.is_staff %}<a href="{% url 'provider_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Add provider</a>{% endif %}
+</div>
+<form method="get" class="card card-body shadow-sm mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-4"><label class="form-label small" for="{{ form.q.id_for_label }}">Search</label>{{ form.q }}</div>
+    <div class="col-md-3"><label class="form-label small" for="{{ form.category.id_for_label }}">Category</label>{{ form.category }}</div>
+    <div class="col-md-2"><label class="form-label small" for="{{ form.city.id_for_label }}">City</label>{{ form.city }}</div>
+    <div class="col-md-2"><label class="form-label small" for="{{ form.sort.id_for_label }}">Sort by</label>{{ form.sort }}</div>
+    <div class="col-md-1 d-grid"><button class="btn btn-primary" type="submit" aria-label="Search"><i class="bi bi-search"></i></button></div>
+  </div>
+</form>
+<div class="row g-3">
+  {% for p in page %}
+  <div class="col-md-6 col-lg-4">{% include "includes/provider_card.html" %}</div>
+  {% empty %}
+  <div class="col-12"><div class="alert alert-light border text-center py-5"><i class="bi bi-emoji-frown fs-2 d-block mb-2"></i>No providers match these filters. <a href="{% url 'provider_list' %}">Clear filters</a></div></div>
+  {% endfor %}
+</div>
+{% include "includes/pagination.html" %}
+{% endblock %}

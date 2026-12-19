@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <h1 class="h3 mb-0">
+      {% if role == 'provider' %}Job queue &mdash; {{ provider.name }}{% elif role == 'staff' %}All service requests{% else %}My service requests{% endif %}
+    </h1>
+    <p class="text-muted mb-0">
+      {% if role == 'provider' %}Accept, start and complete the jobs customers send you.{% elif role == 'staff' %}Monitor every request on the platform.{% else %}Track the status of every job you requested.{% endif %}
+    </p>
+  </div>
+  {% if role == 'customer' %}<a href="{% url 'request_create' %}" class="btn btn-warning"><i class="bi bi-plus-lg me-1"></i>New request</a>{% endif %}
+</div>
+
+<div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-2 mb-4">
+  {% for value, label in statuses %}
+  <div class="col">
+    <a href="?status={{ value }}" class="card text-decoration-none shadow-sm shadow-hover h-100 {% if current == value %}border-primary border-2{% endif %}">
+      <div class="card-body py-2 px-3">
+        <div class="small text-muted">{{ label }}</div>
+        <div class="fs-4 fw-bold text-dark">{% for k, v in counts.items %}{% if k == value %}{{ v }}{% endif %}{% endfor %}</div>
+      </div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <span class="fw-semibold">{% if current %}Showing: {{ current|capfirst }}{% else %}All requests{% endif %}</span>
+    {% if current %}<a href="{% url 'dashboard' %}" class="btn btn-sm btn-outline-secondary">Clear filter</a>{% endif %}
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Ref</th><th>Job</th>{% if role != 'customer' %}<th>Customer</th>{% endif %}{% if role != 'provider' %}<th>Provider</th>{% endif %}<th>Preferred date</th><th>Urgency</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      {% for r in page %}
+        <tr>
+          <td class="fw-semibold">{{ r.reference }}</td>
+          <td>{{ r.title }}<div class="small text-muted"><i class="bi bi-geo-alt"></i> {{ r.address.area }}, {{ r.address.city }}</div></td>
+          {% if role != 'customer' %}<td>{{ r.customer.get_full_name|default:r.customer.username }}</td>{% endif %}
+          {% if role != 'provider' %}<td>{{ r.provider.name }}</td>{% endif %}
+          <td>{{ r.preferred_date|date:"d M Y" }}</td>
+          <td>{% if r.urgency == 'urgent' %}<span class="badge text-bg-danger">Urgent</span>{% else %}<span class="text-capitalize small">{{ r.urgency }}</span>{% endif %}</td>
+          <td><span class="badge text-bg-{{ r.status_badge }}">{{ r.get_status_display }}</span></td>
+          <td class="text-end"><a href="{{ r.get_absolute_url }}" class="btn btn-sm btn-outline-primary">Open</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="8" class="text-center text-muted py-5"><i class="bi bi-inbox fs-2 d-block"></i>No requests here yet.{% if role == 'customer' %} <a href="{% url 'request_create' %}">Create your first request</a>.{% endif %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% with querystring=current|yesno:"status=,"|add:current %}{% include "includes/pagination.html" %}{% endwith %}
+
+{% if role == 'staff' and provider_stats %}
+<h2 class="h5 mt-5 mb-3">Provider performance <small class="text-muted fw-normal">(MongoDB aggregation pipeline)</small></h2>
+<div class="card shadow-sm"><div class="table-responsive">
+  <table class="table table-sm align-middle mb-0">
+    <thead><tr><th>Provider</th><th class="text-end">Total jobs</th><th class="text-end">Completed</th><th class="text-end">Pending</th><th class="text-end">Revenue (BHD)</th><th class="text-end">Avg rating</th></tr></thead>
+    <tbody>{% for s in provider_stats %}<tr><td>{{ s.name }}</td><td class="text-end">{{ s.total }}</td><td class="text-end">{{ s.completed }}</td><td class="text-end">{{ s.pending }}</td><td class="text-end">{{ s.revenue|floatformat:3 }}</td><td class="text-end">{{ s.avg_rating|default:"-" }}</td></tr>{% endfor %}</tbody>
+  </table>
+</div></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ provider.name }}{% endblock %}
+{% block breadcrumb %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{% url 'provider_list' %}">Providers</a></li>
+  <li class="breadcrumb-item"><a href="{% url 'provider_list' %}?category={{ provider.category.pk }}">{{ provider.category.name }}</a></li>
+  <li class="breadcrumb-item active" aria-current="page">{{ provider.name }}</li>
+</ol></nav>
+{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card shadow-sm mb-4">
+      <div class="card-body p-4">
+        <div class="d-flex flex-wrap justify-content-between gap-3">
+          <div class="d-flex gap-3 align-items-center">
+            <span class="category-icon"><i class="bi {{ provider.category.icon }}"></i></span>
+            <div>
+              <h1 class="h3 mb-0">{{ provider.name }}</h1>
+              <div class="text-muted">{{ provider.category.name }} · {{ provider.years_experience }} years experience</div>
+            </div>
+          </div>
+          {% if not provider.is_active %}<span class="badge text-bg-secondary align-self-start">Inactive</span>{% endif %}
+        </div>
+        <p class="mt-3 mb-3">{{ provider.bio }}</p>
+        <div class="mb-2"><strong>Skills:</strong> {% for s in provider.skills %}<span class="badge rounded-pill text-bg-light border me-1">{{ s }}</span>{% endfor %}</div>
+        <div><strong>Covers:</strong> {{ provider.cities|join:", " }}</div>
+      </div>
+    </div>
+    <h2 class="h5 mb-3">Customer reviews ({{ provider.rating_count }})</h2>
+    {% for r in reviews %}
+    <div class="card shadow-sm mb-2"><div class="card-body py-3">
+      <div class="d-flex justify-content-between">
+        <span class="stars">{% for i in "12345" %}{% if forloop.counter <= r.review.rating %}<i class="bi bi-star-fill"></i>{% else %}<i class="bi bi-star"></i>{% endif %}{% endfor %}</span>
+        <span class="small text-muted">{{ r.customer.first_name }} · {{ r.review.created_at|date:"d M Y" }}</span>
+      </div>
+      <p class="mb-0 mt-1">{{ r.review.comment|default:"(no comment)" }}</p>
+      <div class="small text-muted">Job: {{ r.title }}</div>
+    </div></div>
+    {% empty %}
+    <p class="text-muted">No reviews yet.</p>
+    {% endfor %}
+  </div>
+  <div class="col-lg-4">
+    <div class="card shadow-sm sticky-lg-top" style="top: 80px">
+      <div class="card-body p-4 text-center">
+        <div class="display-6 fw-bold">{{ provider.hourly_rate|floatformat:3 }} <small class="fs-6 text-muted">BHD/hr</small></div>
+        <div class="stars fs-5 my-2">{% for i in "12345" %}{% if forloop.counter <= provider.stars %}<i class="bi bi-star-fill"></i>{% else %}<i class="bi bi-star"></i>{% endif %}{% endfor %}</div>
+        <div class="text-muted small mb-3">{{ provider.rating_avg|floatformat:2 }} average from {{ provider.rating_count }} reviews</div>
+        {% if provider.is_active %}
+        <a href="{% url 'request_create' %}?provider={{ provider.pk }}" class="btn btn-warning w-100 btn-lg"><i class="bi bi-send me-1"></i> Request this provider</a>
+        {% endif %}
+        <ul class="list-unstyled text-start small mt-3 mb-0">
+          <li><i class="bi bi-telephone me-2"></i>{{ provider.phone }}</li>
+          {% if provider.email %}<li><i class="bi bi-envelope me-2"></i>{{ provider.email }}</li>{% endif %}
+        </ul>
+        {% if user.is_staff %}
+        <hr>
+        <div class="d-flex gap-2">
+          <a href="{% url 'provider_edit' provider.pk %}" class="btn btn-outline-primary w-50"><i class="bi bi-pencil"></i> Edit</a>
+          <a href="{% url 'provider_delete' provider.pk %}" class="btn btn-outline-danger w-50"><i class="bi bi-trash"></i> Delete</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

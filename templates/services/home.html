@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero p-4 p-md-5 mb-4 shadow-sm">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-7">
+      <span class="badge text-bg-warning mb-3">Home maintenance made simple</span>
+      <h1 class="display-5 fw-bold">Find a trusted technician and track the job from request to review.</h1>
+      <p class="lead mt-3">FixIt Hub connects households in Bahrain with verified plumbers, electricians, AC technicians and more &mdash; with transparent status updates and honest ratings.</p>
+      <div class="d-flex flex-wrap gap-2 mt-4">
+        <a href="{% url 'provider_list' %}" class="btn btn-warning btn-lg"><i class="bi bi-search me-1"></i> Find a provider</a>
+        {% if user.is_authenticated %}
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-light btn-lg">Go to dashboard</a>
+        {% else %}
+        <a href="{% url 'signup' %}" class="btn btn-outline-light btn-lg">Create free account</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="row g-3">
+        <div class="col-6"><div class="card stat-card text-center p-3"><div class="display-6 text-primary">{{ stats.providers }}</div><div class="text-muted small">Active providers</div></div></div>
+        <div class="col-6"><div class="card stat-card text-center p-3"><div class="display-6 text-success">{{ stats.completed }}</div><div class="text-muted small">Jobs completed</div></div></div>
+        <div class="col-12"><div class="card stat-card text-center p-3"><div class="display-6 text-warning">{{ stats.categories }}</div><div class="text-muted small">Service categories</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<h2 class="h4 mb-3">Browse by category</h2>
+<div class="row row-cols-2 row-cols-md-3 row-cols-lg-6 g-3 mb-5">
+  {% for c in categories %}
+  <div class="col">
+    <a href="{% url 'provider_list' %}?category={{ c.pk }}" class="card h-100 text-center text-decoration-none shadow-sm shadow-hover p-3">
+      <span class="category-icon mx-auto mb-2"><i class="bi {{ c.icon }}"></i></span>
+      <span class="fw-semibold text-dark">{{ c.name }}</span>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="h4 mb-0">Top rated providers</h2>
+  <a href="{% url 'provider_list' %}" class="btn btn-sm btn-outline-primary">View all</a>
+</div>
+<div class="row g-3 mb-5">
+  {% for p in top_providers %}
+  <div class="col-md-4">{% include "includes/provider_card.html" %}</div>
+  {% endfor %}
+</div>
+
+<h2 class="h4 mb-3">How it works</h2>
+<div class="row g-3">
+  <div class="col-md-4"><div class="card h-100 p-4 shadow-sm"><i class="bi bi-1-circle-fill fs-2 text-primary"></i><h3 class="h6 mt-2">Choose a provider</h3><p class="text-muted small mb-0">Filter by category, city and rating, then compare rates and reviews.</p></div></div>
+  <div class="col-md-4"><div class="card h-100 p-4 shadow-sm"><i class="bi bi-2-circle-fill fs-2 text-primary"></i><h3 class="h6 mt-2">Send a request</h3><p class="text-muted small mb-0">Describe the problem, pick a date and add your address.</p></div></div>
+  <div class="col-md-4"><div class="card h-100 p-4 shadow-sm"><i class="bi bi-3-circle-fill fs-2 text-primary"></i><h3 class="h6 mt-2">Track &amp; review</h3><p class="text-muted small mb-0">Follow every status change and rate the job when it is done.</p></div></div>
+</div>
+{% endblock %}

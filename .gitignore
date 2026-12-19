@@ -1,0 +1,9 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+staticfiles/
+.env
+*.sqlite3
+.DS_Store
+*.mp4

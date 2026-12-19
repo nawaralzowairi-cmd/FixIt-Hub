@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ mode }} provider{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+  <div class="card shadow-sm"><div class="card-body p-4">
+    <h1 class="h4 mb-4"><i class="bi bi-person-gear me-2"></i>{{ mode }} provider</h1>
+    <form method="post" novalidate>{% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="row">
+        <div class="col-md-6">{% include "includes/field.html" with field=form.name %}</div>
+        <div class="col-md-6">{% include "includes/field.html" with field=form.category %}</div>
+        <div class="col-md-6">{% include "includes/field.html" with field=form.phone %}</div>
+        <div class="col-md-6">{% include "includes/field.html" with field=form.email %}</div>
+        <div class="col-12">{% include "includes/field.html" with field=form.bio %}</div>
+        <div class="col-12">{% include "includes/field.html" with field=form.skills %}</div>
+        <div class="col-md-6">{% include "includes/field.html" with field=form.hourly_rate %}</div>
+        <div class="col-md-6">{% include "includes/field.html" with field=form.years_experience %}</div>
+        <div class="col-12 mb-3">
+          <label class="form-label">Cities covered <span class="text-danger">*</span></label>
+          <div class="d-flex flex-wrap gap-3">
+            {% for cb in form.cities %}<div class="form-check">{{ cb.tag }}<label class="form-check-label" for="{{ cb.id_for_label }}">{{ cb.choice_label }}</label></div>{% endfor %}
+          </div>
+          {% for e in form.cities.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="col-12">{% include "includes/field.html" with field=form.is_active %}</div>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-primary" type="submit"><i class="bi bi-save me-1"></i>Save provider</button>
+        <a class="btn btn-outline-secondary" href="{% if provider %}{{ provider.get_absolute_url }}{% else %}{% url 'provider_list' %}{% endif %}">Cancel</a>
+      </div>
+    </form>
+  </div></div>
+</div></div>
+{% endblock %}
